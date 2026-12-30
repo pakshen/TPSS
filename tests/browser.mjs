@@ -44,13 +44,19 @@ const range = (p, k, v) =>
 const tab = (p, id) => p.click('#tab' + id);
 const state = (p) => p.evaluate(() => ({ ...active.s }));
 async function drag(p, x, y, X, Y) {
-  const box = await p.locator('canvas').boundingBox();
+  const canvas = p.locator('canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  // Send the same whole CSS pixels in engines with different mouse rounding.
+  const pixelX = (a) => Math.round(box.x + (a * box.width) / 800);
+  const pixelY = (b) => Math.round(box.y + (b * box.height) / 480);
   const move = (a, b, n = 1) =>
-    p.mouse.move(box.x + (a * box.width) / 800, box.y + (b * box.height) / 480, { steps: n });
+    p.mouse.move(pixelX(a), pixelY(b), { steps: n });
   await move(x, y);
   await p.mouse.down();
   await move(X, Y, 5);
   await p.mouse.up();
+  return ((pixelX(X) - box.x) * 800) / box.width;
 }
 function checkErrors(p, errors) {
   p.on('pageerror', (e) => errors.push(e.stack));
@@ -172,7 +178,9 @@ async function missions(p) {
   await drag(p, 272, 90, 272, 90);
   assert.equal((await state(p)).goal, 15);
   await tab(p, 4);
-  await drag(p, 80, 444, 402, 444);
+  const clockX = await drag(p, 80, 444, 402, 444);
+  assert.equal((await state(p)).prog, Math.round(((clockX - 80) * 1000) / 644) / 10);
+  await range(p, 'prog', 50);
   assert.equal((await state(p)).prog, 50);
   await click(p, 'Zero both clocks');
   assert.equal((await state(p)).station, 0);
@@ -211,7 +219,9 @@ async function missions(p) {
   for (const name of ['Invert sequence', 'Swap first two', 'Remove last', 'Clear']) await click(p, name);
   await tab(p, 8);
   await select(p, 'mode', 1);
-  await drag(p, 410, 200, 589, 200);
+  const graphX = await drag(p, 410, 200, 589, 200);
+  assert.equal((await state(p)).t, Math.round(((graphX - 409) * 100) / 90) / 100);
+  await click(p, 'At 2 s');
   assert.equal((await state(p)).t, 2);
   await click(p, 'At 4 s');
   await range(p, 'n', 17);
