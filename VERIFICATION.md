@@ -1,6 +1,6 @@
 # Classical Physics I verification
 
-**All 30 automated tests passed** with no skips or failures. The separate Chromium suite passed for all ten laboratories, covering 51 configurations from disk and again over HTTP. Firefox and WebKit remain unverified locally.
+**All 30 automated tests and all three browser jobs passed.** [GitHub Actions run 52689190256](https://github.com/pakshen/TPSS/actions/runs/52689190256) verified the release in Chromium, Firefox and WebKit. Each engine covered all ten laboratories and all 51 configurations from disk and again over HTTP.
 
 The tested [index.html](index.html) is 256,492 bytes. Rebuilding produced the same SHA-256 digest, `91a639e9cef25dd167bf3748b036f771ceaaf8e18cb8e00b5e312c57008af10a`. The release test compares the HTML byte for byte with the assembled sources and checks for external asset loads.
 
@@ -50,7 +50,7 @@ State errors use the larger of the two component errors divided by the respectiv
 
 ## Browser acceptance
 
-| Check | Chromium result |
+| Check | Browser results |
 | --- | --- |
 | Offline and project subpath | Fresh contexts opened the actual file with networking disabled and the same bytes at `/course/TPSS/index.html` on a temporary loopback server. Each run passed 1,005 render checks and 2,557 model-to-readout comparisons. No unexpected requests, console errors or page exceptions occurred. |
 | Navigation and clock ownership | All ten fragments, previous and next, keyboard focus, touch taps, guide, pause and return, and 90 rapid switches passed. A simulated hidden tab and Chromium's native hidden event during reload both stopped playback and cleared the pending callback. |
@@ -60,8 +60,8 @@ State errors use the larger of the two component errors divided by the respectiv
 | Measurements | Sampled readouts against the same-time model to half the last displayed unit, with a small floating-point allowance. Reviewed graph signs, units, symbols and overlapping objects visually. The numerical comparison covers readings and model states. Individual chart pixels were outside its scope. |
 | Timing and prolonged use | Playback at 25, 60 and 120 Hz agreed at a common simulated time. Tested a 60 s stall and 18,000 time steps per moving tab, equivalent to five simulated minutes each at 60 Hz. Across 144,000 steps, sampled DOM and label counts stayed bounded. Peak pending animation callbacks were one during playback and zero after pause. |
 
-## Limits and publication status
+## Cross-browser verification and limits
 
-The environment returned HTTP 403 for the Playwright Firefox and WebKit downloads. The [read-only check workflow](.github/workflows/check.yml) includes all three engines. No remote workflow run is claimed. Touch and zoom used browser emulation. Physical devices, a manual background-window switch and native browser zoom controls were not tested.
+The [read-only check workflow](.github/workflows/check.yml) used Node.js 22 and the official Playwright 1.58.2 Ubuntu 24.04 container. Each job rebuilt the page and compared it with the committed HTML before running the tests. Chromium and Firefox used Playwright offline mode for local files. WebKit blocks file navigation in that mode, so its test blocked HTTP, HTTPS and WebSocket traffic before opening the file. All three engines checked for unexpected requests.
 
-The release is ready to serve from the repository root or copy as a single file. No push, Pages deployment or publishing change was made.
+Touch and zoom used browser emulation. Physical devices, a manual background-window switch and native browser zoom controls were not tested. The native visibility event check ran in Chromium. All engines received a simulated visibility change.

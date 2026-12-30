@@ -19,7 +19,9 @@ Choose a numbered tab or open a link such as [the river crossing](index.html#lab
 
 ## GitHub Pages
 
-The release entry is the lowercase [index.html](index.html) in the repository root. For a branch-based Pages site, use the root of the intended publishing branch. For a dedicated Pages artifact, copy only this file to the artifact root. All ten fragments, from `#lab-1` through `#lab-10`, work under a repository subpath. The check workflow has read-only repository access and performs no deployment.
+The lowercase [index.html](index.html) in the project root is the portable release. The `gh-pages` branch contains only this file and an empty `.nojekyll` marker. All ten fragments, from `#lab-1` through `#lab-10`, work under a repository subpath.
+
+To enable publication, open **Settings → Pages**. Choose **Deploy from a branch**, select **gh-pages** and **/ (root)**, then save. The check workflow has read-only repository access. For future releases, update the copy of `index.html` on `gh-pages` after the three browser checks pass.
 
 ## Editing and verification
 
