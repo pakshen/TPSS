@@ -28,4 +28,6 @@ jobs:
       - run: npm test
       - run: npm run test:ui
         env:
+          # Firefox requires HOME to belong to the user running the browser.
+          HOME: /root
           BROWSERS: ${{ matrix.browser }}
