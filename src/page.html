@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classical Physics I · TPSS Laboratory</title>
+    <meta name="theme-color" content="#122f35" />
+    <link rel="icon" href="data:," />
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="mast">
+        <svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <g stroke="#abd8c4" stroke-width="1.6">
+            <circle cx="24" cy="24" r="19" />
+            <circle cx="24" cy="24" r="3" fill="#fffef6" />
+            <ellipse cx="24" cy="24" rx="19" ry="9" transform="rotate(46 24 24)" />
+            <path d="M1 24h46M24 1v46" opacity=".55" />
+            <ellipse cx="24" cy="24" rx="19.5" ry="9.2" transform="rotate(-37 24 24)" />
+          </g>
+          <circle cx="38.6" cy="12" r="4" fill="#f8bd63" />
+        </svg>
+        <div>
+          <div class="micro">TPSS · Interactive laboratory</div>
+          <div class="brand">Classical Physics I</div>
+        </div>
+        <div class="score" aria-label="Correct predictions across the activities">
+          <div class="meter" aria-hidden="true"></div>
+          <span class="count" id="count">0 / 10</span>
+        </div>
+        <button class="help" id="help">Guide</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <nav aria-label="Activities"><div class="nav" id="tabs" role="tablist"></div></nav>
+      <main class="main" id="main" tabindex="0" role="tabpanel">
+        <div class="lead">
+          <div class="headings">
+            <div class="labtag" id="tag"></div>
+            <h1></h1>
+            <p class="intro"></p>
+          </div>
+          <select class="jump" aria-label="Jump to activity"></select>
+          <div class="pager">
+            <button id="prev" aria-label="Previous activity">←</button
+            ><button id="next" aria-label="Next activity">→</button>
+          </div>
+        </div>
+        <div class="body">
+          <section class="left">
+            <div class="experiment">
+              <div class="scene">
+                <canvas
+                  width="1600"
+                  height="960"
+                  aria-describedby="measurements note diagramText"
+                  role="img"
+                ></canvas>
+              </div>
+              <div class="commands">
+                <button id="play" class="primary">▶ Play</button
+                ><button id="tick" title="Advance one short step">Step</button><button id="reset">Reset</button
+                ><span class="extra"></span
+                ><button class="zoom" aria-label="Enlarge diagram" title="Enlarge diagram">⛶</button>
+              </div>
+            </div>
+            <div class="stats" id="measurements"></div>
+            <div id="note" class="note"></div>
+            <details class="transcript">
+              <summary>Diagram in words</summary>
+              <p id="diagramText"></p>
+            </details>
+            <section id="trial"></section>
+          </section>
+          <aside class="side">
+            <section class="panel">
+              <h2>Experiment</h2>
+              <div id="controls" style="display: contents"></div>
+            </section>
+            <section class="quiz" aria-label="Prediction challenge"></section>
+          </aside>
+        </div>
+        <div class="study">
+          <section>
+            <h2>What to notice</h2>
+            <p id="why"></p>
+          </section>
+          <section class="fact">
+            <h2>Did you know?</h2>
+            <p id="fact"></p>
+          </section>
+        </div>
+        <details class="foot">
+          <summary>Model assumptions and further reading</summary>
+          <p>
+            All measurements are idealised. Right or east is +x, up or north is +y. Angles in the controls are
+            converted to radians for calculation. Use SI units unless the view specifies otherwise. No drag,
+            friction or dissipation is assumed. The geometry views use model coordinates. The activities follow
+            the four lectures of <i>Classical Physics I</i> with additional examples of curved spaces,
+            higher-dimensional sections and projectile motion. These optional links need an internet connection.
+          </p>
+          <ul>
+            <li>
+              <a href="https://www.math.union.edu/~dpvc/math/4D/welcome.html"
+                >Union College, selected course notes on four dimensions</a
+              >
+            </li>
+            <li>
+              <a href="https://math.hmc.edu/funfacts/spherical-geometry/"
+                >Harvey Mudd College, Spherical Geometry</a
+              >
+              and
+              <a href="https://mathworld.wolfram.com/PoincareHyperbolicDisk.html"
+                >MathWorld, Poincaré Hyperbolic Disk</a
+              >
+            </li>
+            <li>
+              <a href="https://galileoandeinstein.phys.virginia.edu/7010/CM_04_HamiltonsPrinciple.html"
+                >Michael Fowler, Galilean relativity</a
+              >
+            </li>
+            <li>
+              <a href="https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion"
+                >OpenStax, University Physics Volume 1, projectile motion</a
+              >
+            </li>
+            <li>V. I. Arnold, <i>Mathematical Methods of Classical Mechanics</i>, chapters 1 and 2.</li>
+          </ul>
+        </details>
+      </main>
+    </div>
+    <dialog id="guide">
+      <h2>Using this laboratory</h2>
+      <p>
+        Choose an activity from the numbered tabs. Change one variable, predict the result, then compare your
+        prediction with the measurements. Each tab has a question. A correct answer earns one check, with up to
+        ten per session.
+      </p>
+      <p>
+        Play advances simulated time. Pause to inspect a state, or use Step for a single short interval. A
+        suggested experiment and its reasoning appear below each diagram. Reset restores the current
+        experiment’s starting values. Switching tabs pauses the experiment and keeps its settings.
+      </p>
+      <p>
+        Use the expand button to inspect a diagram at larger scale. On a phone, rotate the screen or scroll the
+        enlarged view. Press Escape to return. Swipe the tab strip to browse. Use the arrow keys on a tab to
+        switch, or Home and End to jump. Use the sliders for precise changes and as an alternative to dragging.
+        Diagram in words lists the labels and readings, including those in enlarged views.
+      </p>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </dialog>
+    <script>
+      /* APPLICATION */
+    </script>
+  </body>
+</html>
