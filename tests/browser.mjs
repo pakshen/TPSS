@@ -70,13 +70,22 @@ function checkErrors(p, errors) {
   p.setDefaultTimeout(5000);
 }
 async function load(browser, url, errors, options = {}) {
+  const fromDisk = url.startsWith('file:');
+  const webkit = browser.browserType().name() === 'webkit';
   const p = await browser.newPage({
     viewport: { width: 1440, height: 900 },
-    offline: url.startsWith('file:'),
+    offline: fromDisk && !webkit,
+    serviceWorkers: 'block',
     reducedMotion: 'reduce',
     ...options,
   });
   checkErrors(p, errors);
+  // WebKit's offline emulation blocks even file: navigations. Deny network
+  // requests before loading the file, keeping the request assertions in place.
+  if (fromDisk && webkit) {
+    await p.context().route(/^https?:/i, (route) => route.abort('internetdisconnected'));
+    await p.context().routeWebSocket(/^wss?:/i, (socket) => socket.close());
+  }
   await p.goto(url);
   assert.equal(await p.locator('[role=tab]').count(), 10);
   assert.equal(await p.evaluate(() => active.playing), false);
@@ -132,7 +141,7 @@ async function predictions(p, url) {
   assert.equal(await p.evaluate(() => Object.values(panels).filter((a) => a.playing).length), 0);
   await p.evaluate(() => {
     for (let i = 0; i < 90; i++) {
-      openTab(1 + (i % 10));
+      openTab(1 + (i % 10), false);
       if (!$('#play').hidden) $('#play').click();
     }
   });
@@ -575,7 +584,7 @@ async function responsive(browser, errors) {
     const problems = await p.evaluate((modes) => {
       const issues = [];
       for (const [i, options] of modes) {
-        openTab(i);
+        openTab(i, false);
         for (const [k, v] of Object.entries(options)) {
           const e = document.querySelector('#controls [data-key="' + k + '"]');
           e.value = v;
@@ -626,7 +635,7 @@ async function responsive(browser, errors) {
     assert.equal(await p.getAttribute('.zoom', 'aria-label'), 'Enlarge diagram');
     for (let i = 1; i <= 10; i++) {
       await p.evaluate((i) => {
-        openTab(i);
+        openTab(i, false);
         zoom(true);
       }, i);
       assert.ok(
